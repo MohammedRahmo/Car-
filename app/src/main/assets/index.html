@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حاسبة الأقساط">
+<meta name="theme-color" content="#1c2635">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<title>حاسبة أقساط السيارة</title>
+<style>
+  :root{
+    --navy:#1c2635;
+    --navy-light:#2a3850;
+    --red:#9a0002;
+    --red-light:#c40004;
+    --green:#e8f5e9;
+    --green-border:#a5d6a7;
+    --blue:#e3f2fd;
+    --blue-border:#90caf9;
+    --gray-bg:#f4f5f7;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%; height:-webkit-fill-available;}
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:-webkit-fill-available;
+    font-family:-apple-system, "SF Pro Text", "Segoe UI", "Tahoma", Arial, sans-serif;
+    background:var(--gray-bg);
+    color:var(--navy);
+    display:flex;
+    justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 10px);
+    overscroll-behavior-y:contain;
+  }
+  .wrap{
+    width:100%;
+    max-width:640px;
+  }
+  header{
+    background:var(--navy);
+    color:#fff;
+    border-radius:12px 12px 0 0;
+    padding:18px 16px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    bottom:0; right:0; left:0;
+    height:4px;
+    background:var(--red);
+  }
+  header h1{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    line-height:1.4;
+  }
+  header p{
+    margin:6px 0 0;
+    font-size:13px;
+    color:#c9d0dc;
+  }
+  .card{
+    background:#fff;
+    padding:18px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.08);
+    border-radius:0 0 12px 12px;
+  }
+  .field{
+    margin-bottom:16px;
+  }
+  label{
+    display:block;
+    font-size:14px;
+    font-weight:700;
+    margin-bottom:6px;
+    color:var(--navy);
+  }
+  input[type="text"], select{
+    width:100%;
+    padding:13px 14px;
+    font-size:16px;
+    border:2px solid #dfe3ea;
+    border-radius:8px;
+    background:#fbfbfc;
+    color:var(--navy);
+    font-family:inherit;
+    text-align:right;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='18' height='18'%3E%3Cpath fill='%231c2635' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:left 12px center;
+    padding-left:34px;
+  }
+  input[type="text"]:focus, select:focus{
+    outline:none;
+    border-color:var(--navy);
+    background-color:#fff;
+  }
+  .hint{
+    font-size:12px;
+    color:#8a93a3;
+    margin-top:4px;
+    line-height:1.5;
+  }
+  .btn-row{
+    display:flex;
+    gap:10px;
+  }
+  button{
+    flex:1;
+    padding:14px;
+    min-height:48px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background 0.15s ease, border-color 0.15s ease;
+    font-family:inherit;
+  }
+  .btn-primary{
+    background:var(--red);
+    color:#fff;
+  }
+  .btn-primary:hover{
+    background:var(--red-light);
+  }
+  .btn-clear{
+    background:#fff;
+    color:var(--navy);
+    border:2px solid #dfe3ea;
+  }
+  .btn-clear:hover{
+    border-color:var(--navy);
+    background:#f4f5f7;
+  }
+  .results{
+    margin-top:24px;
+    display:none;
+  }
+  .results.show{
+    display:block;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    border-radius:10px;
+    overflow:hidden;
+    border:1px solid #d7dbe2;
+  }
+  td{
+    padding:12px 10px;
+    border:1px solid #d7dbe2;
+    font-size:15px;
+  }
+  td.label{
+    font-weight:700;
+    text-align:right;
+    width:56%;
+  }
+  td.value{
+    text-align:left;
+    direction:ltr;
+    font-weight:700;
+    font-size:16px;
+    word-break:break-word;
+  }
+  tr.row-normal td{background:#fff;}
+  tr.row-green td{background:var(--green);}
+  tr.row-blue td{background:var(--blue);}
+  tr.row-final td{
+    background:var(--navy);
+    color:#fff;
+    font-size:17px;
+  }
+  tr.row-final td.value{color:#fff;}
+  .footer-note{
+    margin-top:14px;
+    font-size:12px;
+    color:#8a93a3;
+    text-align:center;
+    line-height:1.6;
+  }
+
+  @media (max-width:380px){
+    body{padding:12px 6px;}
+    header h1{font-size:17px;}
+    header p{font-size:12px;}
+    .card{padding:14px;}
+    td{padding:10px 8px; font-size:13px;}
+    td.value{font-size:14px;}
+    tr.row-final td{font-size:15px;}
+    .btn-row{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>حاسبة أقساط السيارة</h1>
+    <p>احسب القسط الشهري وإجمالي الفائدة بسهولة</p>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="price">سعر السيارة (جنيه)</label>
+      <input type="text" id="price" placeholder="مثال: 2,000,000" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label for="months">عدد الشهور</label>
+      <input type="text" id="months" placeholder="مثال: 40" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label for="rate">نسبة الفائدة الشهرية %</label>
+      <select id="rate"></select>
+      <div class="hint">الفائدة تحسب على سعر السيارة الأصلي لكل شهر (فائدة ثابتة flat rate)</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="calculate()">احسب القسط</button>
+      <button class="btn-clear" onclick="clearForm()">مسح</button>
+    </div>
+
+    <div class="results" id="results">
+      <table>
+        <tr class="row-normal">
+          <td class="label">سعر السيارة</td>
+          <td class="value" id="r_price">-</td>
+        </tr>
+        <tr class="row-green">
+          <td class="label">نسبة الفائدة %</td>
+          <td class="value" id="r_rate">-</td>
+        </tr>
+        <tr class="row-normal">
+          <td class="label">عدد الشهور</td>
+          <td class="value" id="r_months">-</td>
+        </tr>
+        <tr class="row-normal">
+          <td class="label">سعر الفائدة بالشهر</td>
+          <td class="value" id="r_monthlyInterest">-</td>
+        </tr>
+        <tr class="row-normal">
+          <td class="label">اجمالي الفائدة</td>
+          <td class="value" id="r_totalInterest">-</td>
+        </tr>
+        <tr class="row-blue">
+          <td class="label">الاجمالي + الفائدة</td>
+          <td class="value" id="r_grandTotal">-</td>
+        </tr>
+        <tr class="row-final">
+          <td class="label">قيمه القسط كل شهر</td>
+          <td class="value" id="r_installment">-</td>
+        </tr>
+      </table>
+      <div class="footer-note">الحساب بطريقة الفائدة الثابتة (Flat Rate) وليست الفائدة المتناقصة</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // populate rate dropdown 2.0% -> 4.0% step 0.1%
+  const rateSelect = document.getElementById('rate');
+  for(let r = 2.0; r <= 4.0001; r += 0.1){
+    const val = Math.round(r*10)/10;
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = val.toFixed(1) + ' %';
+    if(Math.abs(val-2.5) < 0.001) opt.selected = true;
+    rateSelect.appendChild(opt);
+  }
+
+  function parseNum(str){
+    if(!str) return NaN;
+    return parseFloat(str.toString().replace(/,/g,'').trim());
+  }
+
+  function formatNum(num){
+    return Math.round(num).toLocaleString('en-US');
+  }
+
+  function calculate(){
+    const priceInput = document.getElementById('price');
+    const monthsInput = document.getElementById('months');
+    const rate = parseFloat(rateSelect.value);
+
+    const price = parseNum(priceInput.value);
+    const months = parseInt(parseNum(monthsInput.value));
+
+    if(isNaN(price) || price <= 0){
+      alert('من فضلك أدخل سعر السيارة بشكل صحيح');
+      priceInput.focus();
+      return;
+    }
+    if(isNaN(months) || months <= 0){
+      alert('من فضلك أدخل عدد الشهور بشكل صحيح');
+      monthsInput.focus();
+      return;
+    }
+
+    const monthlyInterest = price * (rate/100);
+    const totalInterest = monthlyInterest * months;
+    const grandTotal = price + totalInterest;
+    const installment = grandTotal / months;
+
+    document.getElementById('r_price').textContent = formatNum(price);
+    document.getElementById('r_rate').textContent = rate.toFixed(1) + ' %';
+    document.getElementById('r_months').textContent = months;
+    document.getElementById('r_monthlyInterest').textContent = formatNum(monthlyInterest);
+    document.getElementById('r_totalInterest').textContent = formatNum(totalInterest);
+    document.getElementById('r_grandTotal').textContent = formatNum(grandTotal);
+    document.getElementById('r_installment').textContent = formatNum(installment);
+
+    document.getElementById('results').classList.add('show');
+  }
+
+  function clearForm(){
+    document.getElementById('price').value = '';
+    document.getElementById('months').value = '';
+    rateSelect.value = 2.5;
+    document.getElementById('results').classList.remove('show');
+  }
+
+  // format price/months inputs with thousands separators while typing
+  function attachThousandsFormat(el){
+    el.addEventListener('input', function(){
+      let raw = el.value.replace(/,/g,'').replace(/[^0-9.]/g,'');
+      if(raw === ''){ el.value=''; return; }
+      let parts = raw.split('.');
+      parts[0] = parseInt(parts[0]||'0').toLocaleString('en-US');
+      el.value = parts.join('.');
+    });
+  }
+  attachThousandsFormat(document.getElementById('price'));
+</script>
+</body>
+</html>
